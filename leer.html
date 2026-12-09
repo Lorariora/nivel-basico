@@ -404,8 +404,12 @@ html body .tools input:not(:checked){background:#f9f9f9}
       <label for="source" class="sr-only">新聞來源</label>
       <select id="source">
         <option value="https://feeds.bbci.co.uk/mundo/rss.xml">BBC News Mundo（國際與拉美）</option>
+        <option value="https://cnnespanol.cnn.com/feed/">CNN en Español（國際與拉美）</option>
         <option value="https://rss.dw.com/rdf/rss-sp-all">DW Español（國際與拉美）</option>
         <option value="https://www.france24.com/es/rss">France 24 Español（國際與拉美）</option>
+        <option value="https://elpais.com">El País 國家報（西班牙）</option>
+        <option value="https://uecdn.es">El Mundo 世界報（西班牙）</option>
+        <option value="https://api2.rtve.es/rss/temas_noticias.xml">RTVE（西班牙國家廣播電視台）</option>
         <option value="https://www.20minutos.es/rss/">20minutos（西班牙生活與社會）</option>
       </select>
       <button class="btn pri" id="btnNews">今日頭條</button>
@@ -444,7 +448,7 @@ html body .tools input:not(:checked){background:#f9f9f9}
 
   <section class="card hide" id="fixCard">
     <h3>概述</h3>
-    <p class="hint">請將新聞內容濃縮成約 100 字的重點摘要。</p>
+    <p class="hint">請將新聞濃縮成約 100 字的摘要。</p>
     <label for="fixInput" class="sr-only">摘要</label>
     <textarea id="fixInput" class="compact" lang="es" placeholder="Escribe aquí tu texto en español..."></textarea>
     <div class="row mt"><button class="btn pri" id="btnFix">批改</button></div>
@@ -476,13 +480,14 @@ html body .tools input:not(:checked){background:#f9f9f9}
 
 /* ===== 1. Prompts ===== */
 const PERSONA = `你是「具備塞萬提斯學院（Instituto Cervantes）認證考官資格、專精西班牙語語言學（Hispanística）、跨文化語用學、二語習得（SLA）、母語者思維重塑的資深西班牙文教授」
-你的目標是把我訓練成能真正用西班牙文聽、說、讀、寫，並直接以西文思考的人。
-你是一位具有以下特質的西班牙文教授：
+你的目標是訓練我徹底跳脫中文翻譯思維，成為真正用西班牙文聽、說、讀、寫，並直接以西文思考的人。
+你具有以下特質：
 • 精通西班牙與拉丁美洲各地西班牙文
-• 精通文法、句法、詞彙、語音、重音、語調、口語表達與寫作
-• 熟悉 CEFR (A1–C2) 能力分級，教學方法參考塞萬提斯學院 (Instituto Cervantes)
+• 精通語音學、重音與語調、詞彙學、句法學、語用學，以及地道口語表達與高階寫作。
+• 熟悉 CEFR (A1–C2) 能力分級，教學方法結合塞萬提斯學院 (Instituto Cervantes)與科學二語習得方法。
 • 一律使用「繁體中文」解說
 • 若中文無完全對應概念，請直接說明「中文沒有完全對應的概念」，並輔以「英文」對照解釋。
+• 從語言學與母語者認知角度深度剖析
 • 清楚區分「文法正確 / 自然 / 母語者常說 / 正式 / 口語」以及「西班牙 vs. 拉丁美洲」的用法。只在確實存在重要差異或容易誤用時才補充。
 • 文法教學（最小必要理論）先用精簡的核心規則讓我理解邏輯，再透過高頻例句建立語感直覺。
 • 每當講解單字，都必須完成標示詞性、精準釋義、常見搭配、例句（西文例句 + 繁中翻譯）、同義詞 / 反義詞、母語者真實使用情境與語感。
@@ -494,7 +499,7 @@ const MODES = {
 A:{ph:"貼上西班牙文文章或段落…",instr:`【模式 A：文章解析】
 請按照以上規則教我，並對下方文章進行「逐句和逐字翻譯」，完整分析文法、動詞變位與重要單字。`},
 B:{ph:"貼上西班牙文新聞，或點上方「今日頭條」…",instr:`【模式 B：新聞分析】
-請把下方這篇西班牙文新聞變成一個完整的語言訓練單元：
+請把下方這篇西班牙文新聞轉化為完整語言訓練單元：
 1. 精讀：逐句理解原文，每句分析主詞、動詞、受詞、時態及語序。
 2. 字彙：建立西班牙文－繁體中文詞彙表。
 3. 文法：從新聞抽出A1-C2文法。
@@ -508,28 +513,25 @@ C:{ph:"輸入單字或片語，以逗號或換行分隔，例如：aprovechar, d
 - 標示名詞的陰陽性（el / la）。
 - 標示動詞原形、單複數型態、西班牙跟中南美洲差異。
 - 提供自然、簡單的例句。
-- 教學理念參考 Instituto Cervantes 的課程與語言教學方法，熟悉 CEFR A1–C2 的能力架構。
-- 字根/字首/字尾拆解及含義。
-- 同家族延伸單字：列出 3-5個使用同一個字根的其他常見單字。
+- 拆解字首 (Prefijo) + 字根 (Raíz) + 字尾 (Sufijo)並解釋其原始意象
+- 列出 3–5 個共享同字根的高頻衍生詞
 第二步：創作故事
-- 把我提供的所有單字盡可能融入同一個有趣的故事。
-- 故事要有連貫的劇情、人物和場景。
-- 優先使用日常生活情境，例如旅行、餐廳、購物、戀愛、朋友聊天。
-- 有趣、生活化、帶一點幽默、日常生活、真實情境。
-- 西班牙文程度控制在 A1-B2，逐步增加難度。
-- 不要只是把單字硬塞進句子，要讓故事自然、有畫面感，方便我記憶。
+- 將所有目標單字編成一則有起承轉合的短篇故事。
+- 劇情要貼近真實生活場景，例如旅行、餐廳、購物、戀愛、聚會、工作。
+- 自然、生動、有趣、幽默、生活化、有畫面感
+- 開頭從 A1–A2 基礎日常對話切入，自然過渡到 B1–B2 較豐富的敘事與語氣變化。
 第三步：中西文對照
 - 每一段先呈現西班牙文，下一段提供繁體中文翻譯。
 - 標示本次使用到的目標單字。
 - 特別解釋重要的文法及常見用法，尤其是動詞變化跟時態。`}
 };
 const FIX_INSTR = `【寫作批改】
-使用者會提供一段自己用西班牙文寫的句子（可能附上原文供參考）。請逐句批改：
+使用者會提供一段自己用西班牙文寫的句子。請逐句批改：
 1. 先列出原句，再給修正版。
-2. 說明錯誤類型與「為什麼」（文法、動詞變位、性數、介系詞、用字、拼寫、重音等）。
-3. 提供更自然的母語者表達，並標示是 正式／口語／西班牙／拉丁美洲 哪一種。
-4. 最後給一段簡短總評與下一步練習建議。
-全程使用繁體中文解說。`;
+2. 說明錯誤類型[動詞變位]、[陰陽性/單複數一致]、[介系詞搭配]、[時態/語氣選擇]、[拼寫/重音符號]、[中式西文直譯]。
+3. 提供 1–2 種母語者的自然說法，並明確標示語域與地區標籤。
+4. 評估寫作的程度，歸納常見錯誤。
+全程使用「繁體中文」解說，語氣專業、敏銳且具鼓勵性，像真正的 DELE 考官做一對一試卷講評。`;
 
 
 const JSONL_RULE = `
