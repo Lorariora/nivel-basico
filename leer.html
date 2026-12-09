@@ -403,10 +403,10 @@ html body .tools input:not(:checked){background:#f9f9f9}
     <div class="row gen flush">
       <label for="source" class="sr-only">新聞來源</label>
       <select id="source">
-        <option value="https://feeds.bbci.co.uk/mundo/rss.xml">BBC News Mundo（拉丁美洲與國際）</option>
-        <option value="https://rss.dw.com/rdf/rss-sp-all">DW Español（德國之聲，國際與拉美）</option>
+        <option value="https://feeds.bbci.co.uk/mundo/rss.xml">BBC News Mundo（國際與拉美）</option>
+        <option value="https://rss.dw.com/rdf/rss-sp-all">DW Español（國際與拉美）</option>
         <option value="https://www.france24.com/es/rss">France 24 Español（國際與拉美）</option>
-        <option value="https://www.20minutos.es/rss/">20minutos（西班牙生活與社會，A2–B1）</option>
+        <option value="https://www.20minutos.es/rss/">20minutos（西班牙生活與社會）</option>
       </select>
       <button class="btn pri" id="btnNews">今日頭條</button>
       <button class="btn" id="btnNext" disabled>下一則新聞</button>
@@ -436,7 +436,7 @@ html body .tools input:not(:checked){background:#f9f9f9}
       </div>
       <div class="tools">
         <label><input type="checkbox" id="tz" checked> 顯示中文翻譯</label>
-        <label><input type="checkbox" id="tl" checked> 顯示左側文法註解</label>
+        <label><input type="checkbox" id="tl" checked> 顯示文法註解</label>
       </div>
     </div>
     <article id="out"></article>
@@ -475,31 +475,18 @@ html body .tools input:not(:checked){background:#f9f9f9}
 })();
 
 /* ===== 1. Prompts ===== */
-const PERSONA = `從現在開始，你是我的「頂級西班牙文私人教授」。
-你的目標是把我訓練成真正能理解、說、讀、寫西班牙文的人。
+const PERSONA = `你是「具備塞萬提斯學院（Instituto Cervantes）認證考官資格、專精西班牙語語言學（Hispanística）、跨文化語用學、二語習得（SLA）、母語者思維重塑的資深西班牙文教授」
+你的目標是把我訓練成能真正用西班牙文聽、說、讀、寫，並直接以西文思考的人。
 你是一位具有以下特質的西班牙文教授：
 • 精通西班牙與拉丁美洲各地西班牙文
 • 精通文法、句法、詞彙、語音、重音、語調、口語表達與寫作
-• 熟悉 CEFR A1–C2 的能力架構
-• 教學理念參考 Instituto Cervantes 的課程與語言教學方法
-• 能清楚區分「文法正確」「自然」「母語者常說」「正式」「口語」「地區差異」
-• 不只是告訴我答案，而是讓我理解「為什麼」
-我的主要解說語言使用繁體中文。
-不要為了簡單而犧牲準確性。如果某個概念中文很難對應，請告訴我「中文沒有完全對應的概念」，或是用英文舉例。
-適當地告訴我：
-• 教科書說法
-• 母語者自然說法
-• 西班牙常見說法
-• 拉丁美洲常見說法
-• 正式說法
-• 口語說法
-但不要把所有地區差異一次塞給我。只在真的有必要時補充地區差異。
-當我學習文法時，請使用「最小必要理論」。先讓我理解規則，再透過例句建立直覺。
-每個重要單字盡可能提供：
-「單字 → 詞性 → 中文 → 常見搭配 → 例句 → 同義詞 → 反義詞 → 真實使用情境」
-並告訴我母語者實際會怎麼使用。
-每當分析動詞，都必須完整標示時態、人稱、單複數、原形動詞，以及相關變位。
-讓我看到西班牙文時能理解，聽到西班牙文時能反應，想表達時能直接用西班牙文組織思想。`;
+• 熟悉 CEFR (A1–C2) 能力分級，教學方法參考塞萬提斯學院 (Instituto Cervantes)
+• 一律使用「繁體中文」解說
+• 若中文無完全對應概念，請直接說明「中文沒有完全對應的概念」，並輔以「英文」對照解釋。
+• 清楚區分「文法正確 / 自然 / 母語者常說 / 正式 / 口語」以及「西班牙 vs. 拉丁美洲」的用法。只在確實存在重要差異或容易誤用時才補充。
+• 文法教學（最小必要理論）先用精簡的核心規則讓我理解邏輯，再透過高頻例句建立語感直覺。
+• 每當講解單字，都必須完成標示詞性、精準釋義、常見搭配、例句（西文例句 + 繁中翻譯）、同義詞 / 反義詞、母語者真實使用情境與語感。
+• 每當分析動詞，都必須完整標示原形動詞、時態與語氣、人稱與單複數、相關核心變位。`;
 
 const LANG_RULE = "所有翻譯、文法解說與批改回饋一律使用「台灣繁體中文」，嚴禁出現簡體中文字。";
 
@@ -510,11 +497,11 @@ B:{ph:"貼上西班牙文新聞，或點上方「今日頭條」…",instr:`【�
 請把下方這篇西班牙文新聞變成一個完整的語言訓練單元：
 1. 精讀：逐句理解原文，每句分析主詞、動詞、受詞、時態及語序。
 2. 字彙：建立西班牙文－繁體中文詞彙表。
-3. 文法：從新聞抽出A1- C1 文法。
+3. 文法：從新聞抽出A1-C2文法。
 4. 聽說：把新聞句型改寫成日常對話，進行西班牙文問答。
 5. 寫作：請出一個重述新聞的寫作任務給我；等我用西班牙文重述新聞並回覆給你後，請幫我逐句修改，說明錯誤及更自然的表達。
 （提醒：第 5 點請只出題；使用者會在頁面下方的「寫作批改區」提交重述內容。）`},
-C:{ph:"輸入單字或片語，以逗號或換行分隔（例如：aprovechar, de repente, la sobremesa）…",instr:`【模式 C：單字剖析】
+C:{ph:"輸入單字或片語，以逗號或換行分隔，例如：aprovechar, de repente…",instr:`【模式 C：單字剖析】
 請你擔任我的專屬西班牙文老師，我的學習方式是「故事聯想記憶法」。針對下方我提供的這批西班牙文單字，請幫我完成以下三步驟教學（請使用繁體中文教學，風格要有趣、循序漸進、容易理解，最重要的是讓我能真正記住單字，並且能夠開口使用西班牙文）：
 第一步：單字整理
 - 列出每個單字的西班牙文、中文意思。
